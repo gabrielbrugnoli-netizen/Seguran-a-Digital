@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePass - Avaliador de Senhas</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, #1e3a8a 0%, transparent 35%),
+                radial-gradient(circle at bottom right, #581c87 0%, transparent 35%),
+                #050816;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.35);
+        }
+
+        h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 25px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .password-area {
+            position: relative;
+        }
+
+        .password-input {
+            width: 100%;
+            height: 58px;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            color: white;
+            padding: 0 55px 0 18px;
+            font-size: 17px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .password-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        .password-input.valid {
+            border-color: #22c55e;
+        }
+
+        .password-input.invalid {
+            border-color: #ef4444;
+        }
+
+        .toggle {
+            position: absolute;
+            right: 15px;
+            top: 17px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .counter {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .counter strong {
+            color: #fff;
+        }
+
+        .strength {
+            margin-top: 25px;
+        }
+
+        .strength-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 9px;
+            background: #1e293b;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .strength-progress {
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: 0.4s;
+        }
+
+        .requirements {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            color: #94a3b8;
+            transition: 0.3s;
+        }
+
+        .requirement-icon {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #334155;
+            color: #64748b;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .requirement.completed {
+            color: #86efac;
+            background: rgba(34, 197, 94, 0.08);
+        }
+
+        .requirement.completed .requirement-icon {
+            background: #22c55e;
+            color: white;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .result.valid {
+            display: block;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #4ade80;
+        }
+
+        .result.invalid {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+        }
+
+        .tips {
+            margin-top: 25px;
+            padding: 18px;
+            border-left: 3px solid #3b82f6;
+            background: rgba(59, 130, 246, 0.07);
+            border-radius: 0 10px 10px 0;
+        }
+
+        .tips h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: #60a5fa;
+        }
+
+        .tips p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 25px 18px;
+            }
+
+            .main {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div class="logo">🔐</div>
+
+            <h1>SecurePass</h1>
+
+            <p class="subtitle">
+                Avaliador profissional de segurança de senhas
+            </p>
+        </header>
+
+        <div class="main">
+
+            <section class="card">
+
+                <h2>Crie sua senha</h2>
+
+                <div class="password-area">
+
+                    <input
+                        type="password"
+                        id="password"
+                        class="password-input"
+                        maxlength="9"
+                        placeholder="Digite sua senha..."
+                        autocomplete="off"
+                    >
+
+                    <button class="toggle" id="togglePassword">
+                        👁
+                    </button>
+
+                </div>
+
+                <div class="counter">
+                    <span>Quantidade de caracteres</span>
+                    <strong>
+                        <span id="characterCount">0</span>/9
+                    </strong>
+                </div>
+
+                <div class="strength">
+
+                    <div class="strength-title">
+                        <span>Nível de segurança</span>
+                        <span id="strengthText">Aguardando...</span>
+                    </div>
+
+                    <div class="strength-bar">
+                        <div
+                            class="strength-progress"
+                            id="strengthProgress"
+                        ></div>
+                    </div>
+
+                </div>
+
+                <div
+                    id="result"
+                    class="result"
+                ></div>
+
+                <div class="tips">
+
+                    <h3>💡 Dica de segurança</h3>
+
+                    <p>
+                        Não utilize informações pessoais, como nome,
+                        data de nascimento ou números de telefone.
+                        Uma senha aleatória é geralmente mais difícil
+                        de ser descoberta.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <section class="card">
+
+                <h2>Requisitos da senha</h2>
+
+                <div class="requirements">
+
+                    <div
+                        class="requirement"
+                        id="lengthRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Exatamente 9 caracteres</span>
+                    </div>
+
+                    <div
+                        class="requirement"
+                        id="uppercaseRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Pelo menos uma letra maiúscula</span>
+                    </div>
+
+                    <div
+                        class="requirement"
+                        id="lowercaseRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Pelo menos uma letra minúscula</span>
+                    </div>
+
+                    <div
+                        class="requirement"
+                        id="numberRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Pelo menos um número</span>
+                    </div>
+
+                    <div
+                        class="requirement"
+                        id="specialRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Pelo menos um caractere especial</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer class="footer">
+            SecurePass © 2026 — Ferramenta de avaliação de senhas
+        </footer>
+
+    </div>
+
+
+    <script>
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const characterCount =
+            document.getElementById("characterCount");
+
+        const strengthProgress =
+            document.getElementById("strengthProgress");
+
+        const strengthText =
+            document.getElementById("strengthText");
+
+        const result =
+            document.getElementById("result");
+
+        const togglePassword =
+            document.getElementById("togglePassword");
+
+
+        const lengthRequirement =
+            document.getElementById("lengthRequirement");
+
+        const uppercaseRequirement =
+            document.getElementById("uppercaseRequirement");
+
+        const lowercaseRequirement =
+            document.getElementById("lowercaseRequirement");
+
+        const numberRequirement =
+            document.getElementById("numberRequirement");
+
+        const specialRequirement =
+            document.getElementById("specialRequirement");
+
+
+        function atualizarRequisito(elemento, aprovado) {
+
+            if (aprovado) {
+                elemento.classList.add("completed");
+            } else {
+                elemento.classList.remove("completed");
+            }
+
+        }
+
+
+        function avaliarSenha() {
+
+            const senha = passwordInput.value;
+
+            const possuiTamanho =
+                senha.length === 9;
+
+            const possuiMaiuscula =
+                /[A-Z]/.test(senha);
+
+            const possuiMinuscula =
+                /[a-z]/.test(senha);
+
+            const possuiNumero =
+                /[0-9]/.test(senha);
+
+            const possuiEspecial =
+                /[^A-Za-z0-9]/.test(senha);
+
+
+            characterCount.textContent =
+                senha.length;
+
+
+            atualizarRequisito(
+                lengthRequirement,
+                possuiTamanho
+            );
+
+            atualizarRequisito(
+                uppercaseRequirement,
+                possuiMaiuscula
+            );
+
+            atualizarRequisito(
+                lowercaseRequirement,
+                possuiMinuscula
+            );
+
+            atualizarRequisito(
+                numberRequirement,
+                possuiNumero
+            );
+
+            atualizarRequisito(
+                specialRequirement,
+                possuiEspecial
+            );
+
+
+            let pontos = 0;
+
+            if (possuiTamanho) pontos++;
+            if (possuiMaiuscula) pontos++;
+            if (possuiMinuscula) pontos++;
+            if (possuiNumero) pontos++;
+            if (possuiEspecial) pontos++;
+
+
+            const porcentagem =
+                (pontos / 5) * 100;
+
+
+            strengthProgress.style.width =
+                porcentagem + "%";
+
+
+            if (senha.length === 0) {
+
+                strengthText.textContent =
+                    "Aguardando...";
+
+                strengthText.style.color =
+                    "#94a3b8";
+
+                strengthProgress.style.background =
+                    "#334155";
+
+                passwordInput.classList.remove(
+                    "valid",
+                    "invalid"
+                );
+
+                result.style.display =
+                    "none";
+
+                return;
+            }
+
+
+            if (pontos <= 2) {
+
+                strengthText.textContent =
+                    "Muito fraca";
+
+                strengthText.style.color =
+                    "#ef4444";
+
+                strengthProgress.style.background =
+                    "#ef4444";
+
+            } else if (pontos === 3) {
+
+                strengthText.textContent =
+                    "Fraca";
+
+                strengthText.style.color =
+                    "#f97316";
+
+                strengthProgress.style.background =
+                    "#f97316";
+
+            } else if (pontos === 4) {
+
+                strengthText.textContent =
+                    "Boa";
+
+                strengthText.style.color =
+                    "#eab308";
+
+                strengthProgress.style.background =
+                    "#eab308";
+
+            } else {
+
+                strengthText.textContent =
+                    "Muito forte";
+
+                strengthText.style.color =
+                    "#22c55e";
+
+                strengthProgress.style.background =
+                    "#22c55e";
+
+            }
+
+
+            const senhaValida =
+                possuiTamanho &&
+                possuiMaiuscula &&
+                possuiMinuscula &&
+                possuiNumero &&
+                possuiEspecial;
+
+
+            if (senhaValida) {
+
+                passwordInput.classList.add(
+                    "valid"
+                );
+
+                passwordInput.classList.remove(
+                    "invalid"
+                );
+
+                result.className =
+                    "result valid";
+
+                result.textContent =
+                    "✓ Senha válida! Todos os requisitos foram atendidos.";
+
+                result.style.display =
+                    "block";
+
+            } else {
+
+                passwordInput.classList.add(
+                    "invalid"
+                );
+
+                passwordInput.classList.remove(
+                    "valid"
+                );
+
+                result.className =
+                    "result invalid";
+
+                result.textContent =
+                    "✕ A senha ainda não atende a todos os requisitos.";
+
+                result.style.display =
+                    "block";
+            }
+
+        }
+
+
+        passwordInput.addEventListener(
+            "input",
+            avaliarSenha
+        );
+
+
+        togglePassword.addEventListener(
+            "click",
+            function () {
+
+                if (
+                    passwordInput.type === "password"
+                ) {
+
+                    passwordInput.type =
+                        "text";
+
+                    togglePassword.textContent =
+                        "🙈";
+
+                } else {
+
+                    passwordInput.type =
+                        "password";
+
+                    togglePassword.textContent =
+                        "👁";
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurePass - Avaliador de Senhas</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, #1e3a8a 0%, transparent 35%),
+                radial-gradient(circle at bottom right, #581c87 0%, transparent 35%),
+                #050816;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 20px;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 32px;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.35);
+        }
+
+        h1 {
+            font-size: 34px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 25px;
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .password-area {
+            position: relative;
+        }
+
+        .password-input {
+            width: 100%;
+            height: 58px;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 12px;
+            color: white;
+            padding: 0 55px 0 18px;
+            font-size: 17px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .password-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        .password-input.valid {
+            border-color: #22c55e;
+        }
+
+        .password-input.invalid {
+            border-color: #ef4444;
+        }
+
+        .toggle {
+            position: absolute;
+            right: 15px;
+            top: 17px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .counter {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .counter strong {
+            color: #fff;
+        }
+
+        .strength {
+            margin-top: 25px;
+        }
+
+        .strength-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .strength-bar {
+            width: 100%;
+            height: 9px;
+            background: #1e293b;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .strength-progress {
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: 0.4s;
+        }
+
+        .requirements {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .requirement {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            color: #94a3b8;
+            transition: 0.3s;
+        }
+
+        .requirement-icon {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #334155;
+            color: #64748b;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .requirement.completed {
+            color: #86efac;
+            background: rgba(34, 197, 94, 0.08);
+        }
+
+        .requirement.completed .requirement-icon {
+            background: #22c55e;
+            color: white;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .result.valid {
+            display: block;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #4ade80;
+        }
+
+        .result.invalid {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+        }
+
+        .tips {
+            margin-top: 25px;
+            padding: 18px;
+            border-left: 3px solid #3b82f6;
+            background: rgba(59, 130, 246, 0.07);
+            border-radius: 0 10px 10px 0;
+        }
+
+        .tips h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: #60a5fa;
+        }
+
+        .tips p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 750px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 25px 18px;
+            }
+
+            .main {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div class="logo">🔐</div>
+
+            <h1>SecurePass</h1>
+
+            <p class="subtitle">
+                Avaliador profissional de segurança de senhas
+            </p>
+        </header>
+
+        <div class="main">
+
+            <section class="card">
+
+                <h2>Crie sua senha</h2>
+
+                <div class="password-area">
+
+                    <input
+                        type="password"
+                        id="password"
+                        class="password-input"
+                        maxlength="9"
+                        placeholder="Digite sua senha..."
+                        autocomplete="off"
+                    >
+
+                    <button class="toggle" id="togglePassword">
+                        👁
+                    </button>
+
+                </div>
+
+                <div class="counter">
+                    <span>Quantidade de caracteres</span>
+                    <strong>
+                        <span id="characterCount">0</span>/9
+                    </strong>
+                </div>
+
+                <div class="strength">
+
+                    <div class="strength-title">
+                        <span>Nível de segurança</span>
+                        <span id="strengthText">Aguardando...</span>
+                    </div>
+
+                    <div class="strength-bar">
+                        <div
+                            class="strength-progress"
+                            id="strengthProgress"
+                        ></div>
+                    </div>
+
+                </div>
+
+                <div
+                    id="result"
+                    class="result"
+                ></div>
+
+                <div class="tips">
+
+                    <h3>💡 Dica de segurança</h3>
+
+                    <p>
+                        Não utilize informações pessoais, como nome,
+                        data de nascimento ou números de telefone.
+                        Uma senha aleatória é geralmente mais difícil
+                        de ser descoberta.
+                    </p>
+
+                </div>
+
+            </section>
+
+
+            <section class="card">
+
+                <h2>Requisitos da senha</h2>
+
+                <div class="requirements">
+
+                    <div
+                        class="requirement"
+                        id="lengthRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Exatamente 9 caracteres</span>
+                    </div>
+
+                    <div
+                        class="requirement"
+                        id="uppercaseRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Pelo menos uma letra maiúscula</span>
+                    </div>
+
+                    <div
+                        class="requirement"
+                        id="lowercaseRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Pelo menos uma letra minúscula</span>
+                    </div>
+
+                    <div
+                        class="requirement"
+                        id="numberRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Pelo menos um número</span>
+                    </div>
+
+                    <div
+                        class="requirement"
+                        id="specialRequirement"
+                    >
+                        <div class="requirement-icon">✓</div>
+                        <span>Pelo menos um caractere especial</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer class="footer">
+            SecurePass © 2026 — Ferramenta de avaliação de senhas
+        </footer>
+
+    </div>
+
+
+    <script>
+
+        const passwordInput =
+            document.getElementById("password");
+
+        const characterCount =
+            document.getElementById("characterCount");
+
+        const strengthProgress =
+            document.getElementById("strengthProgress");
+
+        const strengthText =
+            document.getElementById("strengthText");
+
+        const result =
+            document.getElementById("result");
+
+        const togglePassword =
+            document.getElementById("togglePassword");
+
+
+        const lengthRequirement =
+            document.getElementById("lengthRequirement");
+
+        const uppercaseRequirement =
+            document.getElementById("uppercaseRequirement");
+
+        const lowercaseRequirement =
+            document.getElementById("lowercaseRequirement");
+
+        const numberRequirement =
+            document.getElementById("numberRequirement");
+
+        const specialRequirement =
+            document.getElementById("specialRequirement");
+
+
+        function atualizarRequisito(elemento, aprovado) {
+
+            if (aprovado) {
+                elemento.classList.add("completed");
+            } else {
+                elemento.classList.remove("completed");
+            }
+
+        }
+
+
+        function avaliarSenha() {
+
+            const senha = passwordInput.value;
+
+            const possuiTamanho =
+                senha.length === 9;
+
+            const possuiMaiuscula =
+                /[A-Z]/.test(senha);
+
+            const possuiMinuscula =
+                /[a-z]/.test(senha);
+
+            const possuiNumero =
+                /[0-9]/.test(senha);
+
+            const possuiEspecial =
+                /[^A-Za-z0-9]/.test(senha);
+
+
+            characterCount.textContent =
+                senha.length;
+
+
+            atualizarRequisito(
+                lengthRequirement,
+                possuiTamanho
+            );
+
+            atualizarRequisito(
+                uppercaseRequirement,
+                possuiMaiuscula
+            );
+
+            atualizarRequisito(
+                lowercaseRequirement,
+                possuiMinuscula
+            );
+
+            atualizarRequisito(
+                numberRequirement,
+                possuiNumero
+            );
+
+            atualizarRequisito(
+                specialRequirement,
+                possuiEspecial
+            );
+
+
+            let pontos = 0;
+
+            if (possuiTamanho) pontos++;
+            if (possuiMaiuscula) pontos++;
+            if (possuiMinuscula) pontos++;
+            if (possuiNumero) pontos++;
+            if (possuiEspecial) pontos++;
+
+
+            const porcentagem =
+                (pontos / 5) * 100;
+
+
+            strengthProgress.style.width =
+                porcentagem + "%";
+
+
+            if (senha.length === 0) {
+
+                strengthText.textContent =
+                    "Aguardando...";
+
+                strengthText.style.color =
+                    "#94a3b8";
+
+                strengthProgress.style.background =
+                    "#334155";
+
+                passwordInput.classList.remove(
+                    "valid",
+                    "invalid"
+                );
+
+                result.style.display =
+                    "none";
+
+                return;
+            }
+
+
+            if (pontos <= 2) {
+
+                strengthText.textContent =
+                    "Muito fraca";
+
+                strengthText.style.color =
+                    "#ef4444";
+
+                strengthProgress.style.background =
+                    "#ef4444";
+
+            } else if (pontos === 3) {
+
+                strengthText.textContent =
+                    "Fraca";
+
+                strengthText.style.color =
+                    "#f97316";
+
+                strengthProgress.style.background =
+                    "#f97316";
+
+            } else if (pontos === 4) {
+
+                strengthText.textContent =
+                    "Boa";
+
+                strengthText.style.color =
+                    "#eab308";
+
+                strengthProgress.style.background =
+                    "#eab308";
+
+            } else {
+
+                strengthText.textContent =
+                    "Muito forte";
+
+                strengthText.style.color =
+                    "#22c55e";
+
+                strengthProgress.style.background =
+                    "#22c55e";
+
+            }
+
+
+            const senhaValida =
+                possuiTamanho &&
+                possuiMaiuscula &&
+                possuiMinuscula &&
+                possuiNumero &&
+                possuiEspecial;
+
+
+            if (senhaValida) {
+
+                passwordInput.classList.add(
+                    "valid"
+                );
+
+                passwordInput.classList.remove(
+                    "invalid"
+                );
+
+                result.className =
+                    "result valid";
+
+                result.textContent =
+                    "✓ Senha válida! Todos os requisitos foram atendidos.";
+
+                result.style.display =
+                    "block";
+
+            } else {
+
+                passwordInput.classList.add(
+                    "invalid"
+                );
+
+                passwordInput.classList.remove(
+                    "valid"
+                );
+
+                result.className =
+                    "result invalid";
+
+                result.textContent =
+                    "✕ A senha ainda não atende a todos os requisitos.";
+
+                result.style.display =
+                    "block";
+            }
+
+        }
+
+
+        passwordInput.addEventListener(
+            "input",
+            avaliarSenha
+        );
+
+
+        togglePassword.addEventListener(
+            "click",
+            function () {
+
+                if (
+                    passwordInput.type === "password"
+                ) {
+
+                    passwordInput.type =
+                        "text";
+
+                    togglePassword.textContent =
+                        "🙈";
+
+                } else {
+
+                    passwordInput.type =
+                        "password";
+
+                    togglePassword.textContent =
+                        "👁";
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
